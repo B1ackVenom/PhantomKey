@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+secret.key
+vault.json
+config.json
