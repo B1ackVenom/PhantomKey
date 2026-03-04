@@ -1,169 +1,308 @@
 # 🔐 PhantomKey
 
-> A secure, local-first password manager built with **CustomTkinter** and Python.
-> Featuring encrypted vault storage, a powerful password generator, and custom dark themes.
+> A secure, privacy-focused password manager built with **Python** and **CustomTkinter**.
+> PhantomKey encrypts credentials locally and is designed to evolve into a **centralized multi-device encrypted vault system**.
 
 ---
 
-## 🚀 Overview
+# 🚀 Overview
 
-PhantomKey is a desktop password manager designed with a focus on:
+PhantomKey is a desktop password manager focused on **security, modular architecture, and user control over encryption keys**.
 
-* 🔒 Local encryption
-* 🧠 Clean modular architecture
-* 🎨 Modern dark UI
-* 🛠 Full CRUD vault functionality
-* ⚡ Secure password generation
+The project started as a **local encrypted vault prototype (v1.0)** and is being developed step-by-step into a **distributed, multi-device password management system**.
 
-It is built entirely in Python using:
+Core goals of PhantomKey:
 
-* `customtkinter` for modern GUI
-* `cryptography (Fernet)` for encryption
-* JSON-based local storage
-* Modular file structure
+* 🔒 Secure password storage
+* 🔐 Strong encryption architecture
+* 🧠 Modular system design
+* 🌐 Future multi-device synchronization
+* 🎨 Clean modern UI
 
 ---
 
-## ✨ Features
+# ✨ Current Features
 
-### 🔐 Encrypted Vault
+## 🔐 Master Password Authentication (v1.1)
 
-* Passwords encrypted using **Fernet symmetric encryption**
-* Stored securely in `vault.json`
-* Decrypted only when displayed in UI
+PhantomKey now includes a **secure authentication layer**.
 
-### 🧰 Full Vault Management
+Features:
+
+* Master password creation during first setup
+* Login screen before vault access
+* Password verification using **PBKDF2 key derivation**
+* Salted password storage
+* 480,000 PBKDF2 iterations (NIST recommended)
+
+This prevents unauthorized users from accessing the vault.
+
+---
+
+## 🔐 Encrypted Password Vault
+
+Credentials are stored securely using encryption.
+
+* Encryption algorithm: **Fernet (AES-based symmetric encryption)**
+* Encrypted data stored in `vault.json`
+* Passwords decrypted only in memory when displayed
+
+Plain-text password storage is **never used**.
+
+---
+
+## 🧰 Vault Management (CRUD)
+
+The vault supports full credential management.
+
+Users can:
 
 * Add new credentials
-* Edit existing entries
-* Delete entries
-* Copy passwords instantly
-* Scrollable vault UI
+* Edit existing credentials
+* Delete stored entries
+* Copy passwords to clipboard
+* View vault entries in a scrollable interface
 
-### 🔑 Password Generator
+---
 
-* Adjustable length (6–32 characters)
-* Optional numbers inclusion
-* Optional symbols inclusion
-* Secure random generation using `secrets`
-* One-click copy
+## 🔑 Secure Password Generator
 
-### 🎨 Custom Themes
+Built-in password generator using Python’s **secrets module**.
+
+Features:
+
+* Adjustable password length
+* Include/exclude numbers
+* Include/exclude symbols
+* Cryptographically secure randomness
+* One-click password copy
+
+---
+
+## 🎨 Custom Dark Themes
+
+PhantomKey includes multiple UI themes:
 
 * Obsidian
 * Venom
 * Midnight
 * Crimson
 
-Theme preference is persisted locally.
+Theme selection is saved locally.
 
 ---
 
-## 🏗 Project Structure
+# 🏗 Project Architecture
+
+PhantomKey follows a **modular layered architecture**.
 
 ```
 PhantomKey/
 │
-├── main.py           # UI + Application logic
-├── crypto_utils.py   # Encryption / Decryption logic
+├── main.py           # Application UI and navigation
+├── auth.py           # Master password setup and verification
+├── crypto_utils.py   # Encryption / decryption logic
 ├── database.py       # Vault storage management
-├── vault.json        # Encrypted credentials (ignored in git)
-├── secret.key        # Encryption key (ignored in git)
-└── config.json       # Theme config (ignored in git)
+│
+├── vault.json        # Encrypted credential storage (ignored by git)
+├── master.key        # Master password metadata (ignored by git)
+├── secret.key        # Vault encryption key (temporary)
+├── config.json       # Theme configuration
+│
+└── README.md
 ```
 
 ---
 
-## 🔐 Security Architecture
+# 🔐 Security Architecture
 
-PhantomKey uses a layered architecture:
+PhantomKey currently uses a **three-layer security design**.
 
-### Encryption Layer
+## 1️⃣ Authentication Layer
 
-* Fernet symmetric encryption
-* Local key generation (`secret.key`)
-* Passwords never stored in plain text
+Handled by `auth.py`.
 
-### Storage Layer
-
-* JSON-based encrypted storage
-* Modular separation from UI
-
-### UI Layer
-
-* Handles display and user interaction only
-* Decrypts credentials dynamically when needed
+* Master password creation
+* PBKDF2 key derivation
+* Salted password storage
+* Secure password verification
 
 ---
 
-## ⚙ Installation
+## 2️⃣ Encryption Layer
 
-### 1️⃣ Clone the Repository
+Handled by `crypto_utils.py`.
+
+Responsibilities:
+
+* Encrypt vault passwords
+* Decrypt vault entries when needed
+* Manage encryption key
+
+Encryption is implemented using the **cryptography** library.
+
+---
+
+## 3️⃣ Storage Layer
+
+Handled by `database.py`.
+
+Responsibilities:
+
+* Load vault data
+* Add entries
+* Update entries
+* Delete entries
+* Save encrypted credentials
+
+Data is currently stored in **JSON** for simplicity.
+
+Future versions will migrate to **SQLite**.
+
+---
+
+# ⚙ Installation
+
+## 1️⃣ Clone the Repository
 
 ```bash
 git clone git@github.com:B1ackVenom/PhantomKey.git
 cd PhantomKey
 ```
 
-### 2️⃣ Create Virtual Environment (Recommended)
+---
+
+## 2️⃣ Create a Virtual Environment
 
 ```bash
 python -m venv venv
 source venv/bin/activate
 ```
 
-### 3️⃣ Install Dependencies
+---
+
+## 3️⃣ Install Dependencies
 
 ```bash
 pip install customtkinter cryptography
 ```
 
-### 4️⃣ Run Application
+---
+
+## 4️⃣ Run PhantomKey
 
 ```bash
 python main.py
 ```
 
----
+On first run:
 
-## 🧠 Technologies Used
-
-* Python 3
-* CustomTkinter
-* Cryptography (Fernet)
-* JSON
-* Git (Version Control)
+1. Create a **master password**
+2. Unlock the vault
+3. Start storing credentials
 
 ---
 
-## 📌 Versioning
+# 📌 Version History
 
-### v1.0
+## v1.0 — Initial Prototype
+
+Features:
 
 * Encrypted local vault
 * Password generator
 * Custom themes
-* Full CRUD operations
-
-Future planned upgrades:
-
-* 🔐 Master password authentication
-* 🔎 Vault search feature
-* 👁 Show/Hide password toggle
-* ☁ Optional encrypted backup export
+* Full CRUD password management
 
 ---
 
-## 👤 Author
+## v1.1 — Authentication System
 
-**B1ackVenom**
-Cyber-focused developer building secure desktop tools.
-Note:-DO consider Giving Feedback for this tool. ThankYou :)
+New features:
+
+* Master password authentication
+* PBKDF2 key derivation
+* Login and setup screens
+* Vault access protection
+
 ---
 
-## ⚠ Disclaimer
+# 🧠 Future Roadmap
 
-PhantomKey is a local desktop project intended for educational and development purposes.
-Always use trusted and audited solutions for production-grade password management.
+PhantomKey is being developed toward a **secure centralized password vault system**.
 
+Planned upgrades include:
+
+### v1.2
+
+* Encryption key derived from master password
+* Remove static `secret.key`
+* Improved vault security model
+
+### v1.3
+
+* SQLite encrypted vault database
+* Session auto-lock
+* Vault search functionality
+
+### v2.0
+
+* Client-server architecture
+* Secure encrypted vault synchronization
+
+### v2.1
+
+* Multi-device vault access
+* Device authentication
+
+### v3.0
+
+* Mobile companion app
+* Browser auto-fill extension
+* Password health analysis
+
+---
+
+# 🧪 Educational Purpose
+
+PhantomKey is primarily developed to explore:
+
+* Applied cryptography
+* Secure key derivation
+* Password manager architecture
+* Client-server security models
+* Modular Python application design
+
+The project is intended for **learning and experimentation**.
+
+---
+
+# 👤 Author
+
+**Shreyas Patil**
+GitHub: https://github.com/B1ackVenom
+
+Cyber-focused developer building secure tools and systems.
+
+---
+
+# ⚠ Disclaimer
+
+PhantomKey is currently a **development-stage project**.
+
+It is not yet intended to replace professional password managers such as Bitwarden or 1Password.
+
+Always use audited security software for critical production use.
+
+---
+
+# ⭐ Support
+
+If you find PhantomKey interesting:
+
+* ⭐ Star the repository
+* 🐛 Report issues
+* 💡 Suggest improvements
+
+Feedback is always appreciated.
 
