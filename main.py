@@ -6,12 +6,79 @@ import string
 
 from crypto_utils import encrypt_password, decrypt_password
 from database import load_vault, add_entry, update_entry, delete_entry
+from auth import master_password_exists, create_master_password, verify_master_password
 
 APP_WIDTH = 1100
 APP_HEIGHT = 650
 CONFIG_FILE = "config.json"
 
 ctk.set_appearance_mode("dark")
+
+class LoginWindow(ctk.CTk):
+
+    def __init__(self):
+        super().__init__()
+
+        self.title("PhantomKey Login")
+        self.geometry("400x300")
+
+        ctk.CTkLabel(self, text="PhantomKey", font=("JetBrains Mono", 24)).pack(pady=20)
+
+        self.password_entry = ctk.CTkEntry(self, placeholder_text="Master Password", show="*")
+        self.password_entry.pack(pady=10)
+
+        ctk.CTkButton(self, text="Unlock Vault", command=self.login).pack(pady=10)
+
+        self.status = ctk.CTkLabel(self, text="")
+        self.status.pack()
+
+    def login(self):
+
+        password = self.password_entry.get()
+
+        if verify_master_password(password):
+            self.destroy()
+            app = PhantomKey()
+            app.mainloop()
+        else:
+            self.status.configure(text="Invalid password", text_color="red")
+
+
+class SetupWindow(ctk.CTk):
+
+    def __init__(self):
+        super().__init__()
+
+        self.title("Setup PhantomKey")
+        self.geometry("400x300")
+
+        ctk.CTkLabel(self, text="Create Master Password", font=("JetBrains Mono", 20)).pack(pady=20)
+
+        self.password_entry = ctk.CTkEntry(self, placeholder_text="Master Password", show="*")
+        self.password_entry.pack(pady=10)
+
+        self.confirm_entry = ctk.CTkEntry(self, placeholder_text="Confirm Password", show="*")
+        self.confirm_entry.pack(pady=10)
+
+        ctk.CTkButton(self, text="Create Vault", command=self.setup).pack(pady=10)
+
+        self.status = ctk.CTkLabel(self, text="")
+        self.status.pack()
+
+    def setup(self):
+
+        p1 = self.password_entry.get()
+        p2 = self.confirm_entry.get()
+
+        if p1 != p2:
+            self.status.configure(text="Passwords do not match", text_color="red")
+            return
+
+        create_master_password(p1)
+
+        self.destroy()
+        app = PhantomKey()
+        app.mainloop()
 
 
 class PhantomKey(ctk.CTk):
@@ -311,5 +378,10 @@ class PhantomKey(ctk.CTk):
 
 
 if __name__ == "__main__":
-    app = PhantomKey()
-    app.mainloop()
+
+    if master_password_exists():
+        login = LoginWindow()
+        login.mainloop()
+    else:
+        setup = SetupWindow()
+        setup.mainloop()

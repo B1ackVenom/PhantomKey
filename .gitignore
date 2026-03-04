@@ -4,3 +4,4 @@ __pycache__/
 secret.key
 vault.json
 config.json
+master.key
