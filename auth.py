@@ -12,7 +12,7 @@ def master_password_exists():
     return os.path.exists(MASTER_FILE)
 
 def create_master_password(password):
-
+    """Create and store master password"""
     salt = os.urandom(16)
 
     kdf = PBKDF2HMAC(
@@ -35,7 +35,7 @@ def create_master_password(password):
 
 
 def verify_master_password(password):
-
+    """Verify the master password"""
     if not master_password_exists():
         return False
 
@@ -60,3 +60,25 @@ def verify_master_password(password):
         return False
 
 
+def get_encryption_key(password):
+    """Derive the encryption key from master password"""
+    if not master_password_exists():
+        raise Exception("Master password not set")
+
+    with open(MASTER_FILE, "r") as f:
+        data = json.load(f)
+
+    salt = base64.b64decode(data["salt"])
+
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        iterations=480000,
+        backend=default_backend()
+    )
+
+    derived_key = kdf.derive(password.encode())
+    encryption_key = base64.urlsafe_b64encode(derived_key)
+    
+    return encryption_key
